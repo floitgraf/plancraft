@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SPICED Discovery Trainer — Plancraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f2e9; --paper-2:#efe9db; --ink:#1b1c19; --ink-soft:#4a4c44;
+    --line:#d8d0bd; --green:#15783f; --green-bright:#1ea65a; --green-wash:#e3efe4;
+    --red:#b23a2e; --red-wash:#f6e3df; --amber:#9a6b16; --amber-wash:#f2e9d3;
+    --blue:#2b5f86; --blue-wash:#e0eaf1;
+    --shadow:0 1px 0 rgba(27,28,25,.06), 0 18px 40px -28px rgba(27,28,25,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper);
+    background-image:linear-gradient(rgba(27,28,25,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(27,28,25,.035) 1px,transparent 1px);
+    background-size:26px 26px;
+    color:var(--ink);font-family:"Archivo",system-ui,sans-serif;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:38px 22px 80px}
+
+  header.masthead{border:1.5px solid var(--ink);background:var(--paper-2);border-radius:14px;
+    padding:26px 28px;box-shadow:var(--shadow)}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);
+    font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:9px}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--green)}
+  h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(30px,5vw,46px);line-height:1.02;
+    margin:0 0 12px;letter-spacing:-.01em}
+  h1 .spice{color:var(--green)}
+  .lede{margin:0;max-width:64ch;color:var(--ink-soft);font-size:15.5px}
+
+  /* Scenario selector */
+  .picker{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:30px}
+  .scn{
+    text-align:left;border:1.5px solid var(--line);background:var(--paper-2);border-radius:13px;
+    padding:16px 17px;cursor:pointer;transition:border-color .12s,background .12s,transform .05s;
+    font-family:inherit;
+  }
+  .scn:hover{border-color:var(--ink-soft)}
+  .scn:active{transform:translateY(1px)}
+  .scn.active{border-color:var(--ink);background:#fffdf7;box-shadow:var(--shadow)}
+  .scn .top{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .scn .num{width:24px;height:24px;border-radius:6px;background:var(--ink);color:var(--paper);
+    font-family:"Fraunces",serif;font-weight:600;font-size:14px;display:grid;place-items:center}
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;margin-left:auto}
+  .pill.f{background:var(--green-wash);color:var(--green)}
+  .pill.i{background:var(--blue-wash);color:var(--blue)}
+  .pill.a{background:var(--amber-wash);color:var(--amber)}
+  .scn h4{margin:0 0 3px;font-family:"Fraunces",serif;font-weight:600;font-size:17px;letter-spacing:-.01em}
+  .scn p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.45}
+  .scn .teaches{margin-top:8px;font-size:11.5px;color:var(--ink-soft);font-style:italic;
+    border-top:1px dashed var(--line);padding-top:7px}
+
+  .sec-title{font-family:"Fraunces",serif;font-weight:600;font-size:24px;margin:42px 0 4px;letter-spacing:-.01em}
+  .sec-sub{margin:0 0 16px;color:var(--ink-soft);font-size:14px}
+
+  .transcript{border:1.5px solid var(--ink);border-radius:14px;background:#fffdf7;box-shadow:var(--shadow);overflow:hidden}
+  .transcript .tbar{display:flex;align-items:center;gap:10px;padding:13px 20px;border-bottom:1px solid var(--line);
+    background:var(--paper-2);font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green-bright);box-shadow:0 0 0 3px var(--green-wash)}
+  .tmeta{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-soft)}
+  .tbody{padding:8px 22px 18px}
+  .line{padding:9px 0;border-bottom:1px dashed var(--line)}
+  .line:last-child{border-bottom:0}
+  .who{font-weight:700;font-size:13px;letter-spacing:.02em}
+  .who.rep{color:var(--green)} .who.cust{color:var(--ink)}
+  .said{margin:2px 0 0;font-size:15px}
+
+  .q{border:1.5px solid var(--ink);border-radius:14px;background:var(--paper-2);padding:20px 22px;margin:16px 0;box-shadow:var(--shadow)}
+  .q-head{display:flex;gap:14px;align-items:flex-start}
+  .letter{flex:0 0 auto;width:46px;height:46px;border-radius:10px;background:var(--ink);color:var(--paper);
+    font-family:"Fraunces",serif;font-weight:600;font-size:22px;display:grid;place-items:center;letter-spacing:-.02em}
+  .q-head h3{margin:0;font-family:"Fraunces",serif;font-weight:600;font-size:20px;letter-spacing:-.01em}
+  .q-head .ask{margin:3px 0 0;font-size:14px;color:var(--ink-soft)}
+  .opts{margin:16px 0 0;display:grid;gap:9px}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:1.4px solid var(--line);background:#fffdf7;border-radius:10px;
+    padding:12px 14px;cursor:pointer;transition:border-color .12s,background .12s,transform .04s;font-size:14.5px}
+  .opt:hover{border-color:var(--ink-soft)} .opt:active{transform:translateY(1px)}
+  .opt input{margin-top:3px;accent-color:var(--green);width:16px;height:16px;flex:0 0 auto}
+  .opt.sel{border-color:var(--ink);background:#fff}
+  .opt.correct{border-color:var(--green);background:var(--green-wash)}
+  .opt.wrong{border-color:var(--red);background:var(--red-wash)}
+  .opt .tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-left:auto;
+    align-self:center;white-space:nowrap;padding-left:10px}
+  .opt.correct .tag{color:var(--green)} .opt.wrong .tag{color:var(--red)}
+  .explain{margin:12px 0 0;font-size:13.5px;color:var(--ink-soft);border-left:3px solid var(--green);
+    background:#fffdf7;padding:11px 14px;border-radius:0 8px 8px 0;display:none}
+  .explain.show{display:block} .explain b{color:var(--ink)}
+
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+  button.act{font-family:"Archivo",sans-serif;font-weight:600;font-size:15px;border:1.5px solid var(--ink);
+    border-radius:10px;padding:12px 22px;cursor:pointer;transition:transform .04s,background .12s}
+  button.act:active{transform:translateY(1px)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn-primary:hover{background:var(--green-bright)}
+  .btn-ghost{background:transparent;color:var(--ink)} .btn-ghost:hover{background:var(--paper-2)}
+  .hint{font-size:13px;color:var(--ink-soft)}
+
+  .result{display:none;margin-top:22px;border-radius:14px;padding:22px 24px;border:1.5px solid var(--ink);box-shadow:var(--shadow)}
+  .result.show{display:block}
+  .result.pass{background:var(--green-wash);border-color:var(--green)}
+  .result.fail{background:var(--red-wash);border-color:var(--red)}
+  .result h2{font-family:"Fraunces",serif;font-weight:600;margin:0 0 6px;font-size:26px}
+  .result .score{font-size:15px}
+  .scorebar{height:10px;border-radius:999px;background:#fff;border:1px solid var(--line);margin:14px 0 0;overflow:hidden}
+  .scorebar i{display:block;height:100%;background:var(--green);width:0;transition:width .6s ease}
+  .result.fail .scorebar i{background:var(--red)}
+
+  footer{margin-top:40px;font-size:12.5px;color:var(--ink-soft);text-align:center;line-height:1.7}
+  @media (max-width:620px){.picker{grid-template-columns:1fr}.opt .tag{display:none}.letter{width:40px;height:40px;font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Sales Enablement · Discovery</p>
+    <h1>The <span class="spice">SPICED</span> Discovery Trainer</h1>
+    <p class="lede">Pick a scenario, read the discovery call, then identify the strongest value for each element of SPICED. You need <b>4 of 5</b> correct to pass. Difficulty rises across the four scenarios — the last two contain deliberate traps.</p>
+    <div class="picker" id="picker"></div>
+  </header>
+
+  <h2 class="sec-title" id="t-title">The Call Transcript</h2>
+  <p class="sec-sub" id="t-sub"></p>
+
+  <section class="transcript">
+    <div class="tbar"><span class="dot"></span> Recorded Discovery Call <span class="tmeta" id="t-meta"></span></div>
+    <div class="tbody" id="transcript"></div>
+  </section>
+
+  <h2 class="sec-title">Identify the SPICED Values</h2>
+  <p class="sec-sub">Choose the option best supported by what the prospect actually said.</p>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button class="act btn-primary" id="grade">Submit answers</button>
+    <button class="act btn-ghost" id="reset">Reset</button>
+    <span class="hint" id="progress">0 of 5 answered</span>
+  </div>
+
+  <div class="result" id="result">
+    <h2 id="result-title"></h2>
+    <div class="score" id="result-score"></div>
+    <div class="scorebar"><i id="result-bar"></i></div>
+  </div>
+
+  <footer>
+    Plancraft sales enablement · SPICED is a framework by Winning by Design.<br>
+    SPICED = Situation · Pain · Impact · Critical Event · Decision.
+  </footer>
+</div>
+
+<script>
+/* ============================ SCENARIO DATA ============================ */
+const SCENARIOS = [
+{
+  id:"vogel", name:"Vogel Dachbau", difficulty:"f", diffLabel:"Foundational",
+  blurb:"Roofing & carpentry, 7 staff. Clean, single decision-maker.",
+  teaches:"Separating the five elements cleanly — especially Pain vs Impact.",
+  sub:"AE = Lena (Plancraft) · Prospect = Markus Vogel, owner of Vogel Dachbau",
+  meta:"Duration 11:42 · Inbound demo request",
+  transcript:[
+    ["rep","Lena (Plancraft)","Thanks for booking the demo, Markus. Before I show you anything, I'd love to understand your business. Tell me a bit about Vogel Dachbau?"],
+    ["cust","Markus","Sure. We're a roofing and carpentry firm just outside Hannover. It's me, my wife Andrea who handles the books, and we've got five lads out on the roofs. So seven of us in total."],
+    ["rep","Lena (Plancraft)","And how long have you been at seven? Has the team grown recently?"],
+    ["cust","Markus","That's the thing — eighteen months ago we were four. We've taken on three people since. But the office side hasn't kept up at all. It's still just me and Andrea doing everything by hand in the evenings."],
+    ["rep","Lena (Plancraft)","When you say by hand — walk me through how a quote gets created today."],
+    ["cust","Markus","Word and Excel. I build every quote from scratch in Word, copy prices over from a spreadsheet. A proper roofing quote takes me eight, sometimes ten hours. I do it after the kids are in bed. All told I'm putting in about twelve hours of office work a week on top of being on the roof all day."],
+    ["rep","Lena (Plancraft)","Twelve hours a week. And time tracking for the five on site?"],
+    ["cust","Markus","Paper timesheets. They scribble hours on a sheet and hand them in Friday — when they remember. Half are illegible, some go missing. Andrea spends her weekend deciphering them to run payroll."],
+    ["rep","Lena (Plancraft)","Does that cause problems beyond the time it takes?"],
+    ["cust","Markus","Honestly, yes. We've paid people wrong twice this year because of bad timesheets. One of the lads was furious — nearly walked. And the guys are constantly ringing me for job details because there's no one place with the info."],
+    ["rep","Lena (Plancraft)","Let me understand the cost of all this. The slow quotes — is that affecting the work you win?"],
+    ["cust","Markus","Massively. By the time I get a quote out, people have gone with someone faster. I reckon I'm losing two jobs a month purely because I'm too slow. Average job for us is around eight thousand euros. That's real money walking out the door."],
+    ["rep","Lena (Plancraft)","And on a personal level — twelve hours of evenings, Andrea's weekends?"],
+    ["cust","Markus","It's wearing us both down. That's the bigger reason I'm here, if I'm honest. I didn't start my own firm to spend every night fighting with Word."],
+    ["rep","Lena (Plancraft)","Is there a particular date this needs sorting by, or is it more of a someday thing?"],
+    ["cust","Markus","No, there's a hard deadline. Andrea's expecting — she's due mid-March, so realistically she's out from the start of March. Once she's on leave there's literally no one to do the books. I need a system running and the team trained before she goes. That's about eight weeks."],
+    ["rep","Lena (Plancraft)","Understood — live and adopted before the start of March. If you found the right tool, how would a decision like this get made on your side?"],
+    ["cust","Markus","It's my call ultimately, it's my company. But I'm not signing anything Andrea isn't happy with — she's the one who'll live in it for the accounts. And it has to be dead simple, because my lads aren't computer people."],
+    ["rep","Lena (Plancraft)","What would you need to see to feel confident?"],
+    ["cust","Markus","I'd want to try it. Run a real quote through it, put it in front of Andrea, and let my foreman Tobias test the app on site. If those two say it's easy, I'm in. Price matters but it's honestly not my main worry — I just need it working and the team using it before March."],
+  ],
+  questions:[
+    {key:"S",name:"Situation",ask:"The current context — how things work today and why change is on the table now.",
+     options:[
+       {t:"A 7-person roofing & carpentry firm that grew from 4 in 18 months; all back-office is still done by hand (Word/Excel + paper timesheets) by the owner and his wife.",correct:true},
+       {t:"Quotes take 8–10 hours each and the owner works 12 hours of evening admin a week.",correct:false},
+       {t:"The business is losing about two jobs a month at €8,000 each because quotes go out too slowly.",correct:false},
+       {t:"The owner wants an all-in-one tool that handles quotes, invoicing and time tracking in one place.",correct:false},
+     ],
+     why:"<b>Situation</b> is the factual context and trigger: a growing 7-person firm whose manual back-office hasn't scaled. The others are the Pain (slow quotes/12 hrs), the Impact (lost jobs), and a desired solution."},
+    {key:"P",name:"Pain",ask:"The specific, observable friction the customer is experiencing.",
+     options:[
+       {t:"Andrea is going on maternity leave at the start of March.",correct:false},
+       {t:"Manual quoting eats 8–10 hours per quote (~12 hrs of evening admin a week) and paper timesheets arrive late, illegible or lost.",correct:true},
+       {t:"The firm has grown from four to seven employees in 18 months.",correct:false},
+       {t:"The owner and his wife will make the decision together.",correct:false},
+     ],
+     why:"<b>Pain</b> is the concrete friction in their process: brutally slow manual quoting and a broken paper-timesheet workflow. The maternity date is the Critical Event, the growth is Situation, the joint sign-off is part of Decision."},
+    {key:"I",name:"Impact",ask:"The meaningful business and emotional consequences of that pain.",
+     options:[
+       {t:"He builds every quote from scratch in Word and copies prices from a spreadsheet.",correct:false},
+       {t:"He'd like to run a real quote through the tool and have a foreman test the app.",correct:false},
+       {t:"~2 jobs lost per month at ~€8,000 (≈€16k/month in missed revenue), payroll errors that nearly cost a key employee, plus burnout straining the owner and his wife.",correct:true},
+       {t:"The team is not very comfortable with computers.",correct:false},
+     ],
+     why:"<b>Impact</b> is the consequence — quantified and emotional: ~€16k/month lost, a near-resignation, and the personal toll. Option 1 is the pain mechanism; option 2 is part of Decision. The classic mistake is stopping at the pain without capturing what it costs."},
+    {key:"CE",name:"Critical Event",ask:"The deadline or milestone that creates urgency and sets when a decision must be made.",
+     options:[
+       {t:"Andrea's maternity leave from the start of March — the system must be live and the team trained before then (~8 weeks).",correct:true},
+       {t:"The owner wants to stop spending his evenings fighting with Word.",correct:false},
+       {t:"Two jobs are being lost every month.",correct:false},
+       {t:"The firm took on three new employees over the last 18 months.",correct:false},
+     ],
+     why:"<b>Critical Event</b> is a dated, external forcing function: Andrea's leave at the start of March. Wanting to stop the evening grind is emotional Impact; ongoing lost jobs are Impact (not a deadline); the hiring is Situation."},
+    {key:"D",name:"Decision",ask:"How the customer will actually make and validate the buying decision.",
+     options:[
+       {t:"Price is the deciding factor; he'll go with whichever tool is cheapest.",correct:false},
+       {t:"Owner makes the final call but won't proceed unless Andrea (books) and foreman Tobias (on-site app) both find it easy; validated via a hands-on trial before March.",correct:true},
+       {t:"He needs the system live and the team trained before the start of March.",correct:false},
+       {t:"The crew isn't comfortable with computers, so adoption is a risk.",correct:false},
+     ],
+     why:"<b>Decision</b> covers stakeholders, criteria and process: Markus decides, but needs Andrea and Tobias on board, judged on ease-of-use, proven via a trial. He explicitly says price is <i>not</i> his main worry. Option 3 is the Critical Event; option 4 is a risk feeding the criteria."},
+  ]
+},
+{
+  id:"brandt", name:"Elektro Brandt", difficulty:"i", diffLabel:"Intermediate",
+  blurb:"Electrical contractor, 14 staff, mid generational handover.",
+  teaches:"Champion ≠ economic buyer. Map the real decision, not the person on the call.",
+  sub:"AE = Lena (Plancraft) · Prospect = Sabine Brandt-Keller, office manager at Elektro Brandt",
+  meta:"Duration 14:08 · Referral from a supplier",
+  transcript:[
+    ["rep","Lena (Plancraft)","Thanks for making time, Sabine. Give me the lay of the land — what does Elektro Brandt look like?"],
+    ["cust","Sabine","We're an electrical contractor near Stuttgart, fourteen people. My father Wolfgang founded it; he's stepping back now and I'm taking over the office side. He still signs off the big decisions, though — and he's, let's say, not a computer person."],
+    ["rep","Lena (Plancraft)","What are you running things on today?"],
+    ["cust","Sabine","An old invoicing program from maybe 2012, installed on one PC in the office. That's it for software. Scheduling is a magnetic whiteboard on the wall. The electricians send me their hours over WhatsApp, or write them in a paper book, and I retype everything."],
+    ["rep","Lena (Plancraft)","Where does that hurt most?"],
+    ["cust","Sabine","Two places. One, the program's stuck on that single PC — if I'm not physically there, nothing moves, and I can't take a day off without it all backing up. Two, retyping the WhatsApp hours is error-prone, and I'm fairly sure we lose billable hours in the mess — guys forget to send them, I can't chase fourteen people."],
+    ["rep","Lena (Plancraft)","Have you any sense of what those lost hours add up to?"],
+    ["cust","Sabine","I worked it out roughly — maybe five or six percent of our labour billing just evaporates. For us that's around two thousand euros a month we should be invoicing and aren't. And the whiteboard nearly cost us badly: we double-booked a crew last month, missed a commissioning slot, and our biggest general-contractor client was not happy."],
+    ["rep","Lena (Plancraft)","Tell me more about that client relationship."],
+    ["cust","Sabine","They're a third of our revenue. And here's the pressing bit — they've gone fully digital and told all subcontractors we must submit digital job reports and time records from the start of Q3. If we can't, we're off their framework. That's the deadline I'm working against — about ten weeks."],
+    ["rep","Lena (Plancraft)","That's a hard date. Beyond the GC requirement, what worries you personally?"],
+    ["cust","Sabine","That I'm a single point of failure. If I'm ill the office stops. And honestly, my father is nervous about handing the firm to me on a 'system he doesn't understand'. A clean, simple tool would reassure him too."],
+    ["rep","Lena (Plancraft)","If Plancraft were the right fit, how would the decision actually get made?"],
+    ["cust","Sabine","I'll run the evaluation — this is my area now. But I won't pretend it's only my call: my father signs off anything that costs real money, and he's cautious. And it has to land with Dirk, our master electrician, because his crews have to actually use the app. If Dirk's team won't touch it, it's dead."],
+    ["rep","Lena (Plancraft)","So what would the process look like to get to a yes?"],
+    ["cust","Sabine","I'd trial it, have Dirk's crew test the mobile app on real jobs for two weeks, and check it produces the digital reports the GC wants. Then Dirk and I present it to my father, and he makes the final call. If the crew likes it and it satisfies the GC, my father will follow our recommendation."],
+    ["rep","Lena (Plancraft)","That's a sensible path. Let me show you the mobile time tracking first, since that's where Dirk's crew and your billing both live."],
+  ],
+  questions:[
+    {key:"S",name:"Situation",ask:"The current context — how things work today and why change is on the table now.",
+     options:[
+       {t:"An established 14-person electrical firm mid generational handover, running a 2012 single-PC invoicing program plus a whiteboard for scheduling and WhatsApp/paper for hours.",correct:true},
+       {t:"Their biggest GC client now requires digital job reports and time records from the start of Q3.",correct:false},
+       {t:"Around €2,000/month in billable labour is evaporating through the manual process.",correct:false},
+       {t:"Sabine is a single point of failure who can't take a day off.",correct:false},
+     ],
+     why:"<b>Situation</b> is the context: a long-established firm in handover, on a patchwork of old/manual tools. The GC requirement is the Critical Event, the €2k is Impact, and the single-point-of-failure is part of Pain/Impact."},
+    {key:"P",name:"Pain",ask:"The specific, observable friction the customer is experiencing.",
+     options:[
+       {t:"Wolfgang is stepping back and Sabine is taking over the office.",correct:false},
+       {t:"The invoicing program is locked to one office PC, and hours arrive via WhatsApp/paper and must be retyped — error-prone and leaking billable time.",correct:true},
+       {t:"They could lose a third of their revenue if they fail the GC's digital requirement.",correct:false},
+       {t:"Wolfgang has the final sign-off on anything costing real money.",correct:false},
+     ],
+     why:"<b>Pain</b> is the day-to-day friction: a single-PC tool plus manual hour-collection that leaks time. Losing the GC is the Impact of missing the Critical Event; the handover is Situation; Wolfgang's sign-off is Decision."},
+    {key:"I",name:"Impact",ask:"The meaningful business and emotional consequences of that pain.",
+     options:[
+       {t:"Electricians send hours over WhatsApp or in a paper book.",correct:false},
+       {t:"~€2,000/month in unbilled labour, a missed commissioning slot that damaged their largest client relationship, and a key-person risk that also worries the founder about the handover.",correct:true},
+       {t:"The tool must work from more than one device.",correct:false},
+       {t:"They must comply with the GC's digital reporting from the start of Q3.",correct:false},
+     ],
+     why:"<b>Impact</b> is the consequence: ~€2k/month leaking, a damaged top-client relationship, and key-person/handover risk. Option 1 is the pain mechanism, option 3 is a decision criterion, option 4 is the Critical Event."},
+    {key:"CE",name:"Critical Event",ask:"The deadline or milestone that creates urgency and sets when a decision must be made.",
+     options:[
+       {t:"The GC client's mandate: digital job reports and time records from the start of Q3, or they're dropped from the framework (~10 weeks).",correct:true},
+       {t:"Wolfgang is gradually stepping back from the business.",correct:false},
+       {t:"Roughly €2,000 a month is being lost in unbilled hours.",correct:false},
+       {t:"Sabine has taken over running the office.",correct:false},
+     ],
+     why:"<b>Critical Event</b> is the dated external force: the GC's Q3 digital-reporting cutoff with loss of a third of revenue at stake. Wolfgang stepping back and Sabine taking over are gradual Situation changes; the €2k is ongoing Impact, not a deadline."},
+    {key:"D",name:"Decision",ask:"How the customer will actually make and validate the buying decision.",
+     options:[
+       {t:"Sabine decides — it's her area now, so it's her call.",correct:false},
+       {t:"Sabine runs the eval as champion, but Wolfgang (founder) gives final sign-off and Dirk's crew must adopt the app; validated by a 2-week crew trial that meets the GC's reporting needs, then a recommendation to Wolfgang.",correct:true},
+       {t:"They'll choose whichever tool is cheapest, since Wolfgang controls the money.",correct:false},
+       {t:"The system must produce the digital reports the GC requires by Q3.",correct:false},
+     ],
+     why:"<b>Decision</b>: Sabine is the <i>champion</i>, not the economic buyer — Wolfgang holds final sign-off and Dirk's adoption is a gate. Mistaking the person on the call for the decision-maker is the trap here. Option 4 is a criterion/Critical Event, not the decision process."},
+  ]
+},
+{
+  id:"yildiz", name:"Kemal Yıldız", difficulty:"a", diffLabel:"Advanced · Trap",
+  blurb:"Solo painter, curious after an ad. Soft everything.",
+  teaches:"Don't invent a Critical Event or inflate Impact. Spot a low-priority deal.",
+  sub:"AE = Lena (Plancraft) · Prospect = Kemal Yıldız, solo painter (Maler)",
+  meta:"Duration 7:51 · Inbound from an Instagram ad",
+  transcript:[
+    ["rep","Lena (Plancraft)","Thanks for the interest, Kemal. Tell me about your setup?"],
+    ["cust","Kemal","It's just me, really. I do residential painting around Köln, been going three years. Sometimes I pull in a mate to subcontract if a job's big, but mostly solo. Maybe four to six jobs a month."],
+    ["rep","Lena (Plancraft)","And how do you handle quotes and invoices right now?"],
+    ["cust","Kemal","Pen and paper for quotes, mostly. I jot the rooms and measurements in a notes app, work out a price, then type it into a free invoice template. It works, more or less."],
+    ["rep","Lena (Plancraft)","Is there anything about that you'd like to change?"],
+    ["cust","Kemal","I mean — it'd be nice if quotes were quicker. Takes me an hour or two by hand. And once or twice I've fumbled the maths and undercharged. My invoices look a bit amateur too; I sometimes think a slicker look might help me land the posher jobs."],
+    ["rep","Lena (Plancraft)","Have those things actually cost you work, that you've noticed?"],
+    ["cust","Kemal","Honestly? Not that I can point to. It's more a feeling. I haven't lost a job I know of. I just think it'd look more professional. Can't put a number on it."],
+    ["rep","Lena (Plancraft)","Fair enough. You mentioned wanting to sort this out — is there a timeframe in mind?"],
+    ["cust","Kemal","Yeah, soon. Ideally this month, get it done."],
+    ["rep","Lena (Plancraft)","Is there something happening this month that makes it 'this month' specifically — a busy season starting, a deadline, anything like that?"],
+    ["cust","Kemal","Not really, no. Nothing's forcing it. I've just been meaning to look into it for ages and your ad popped up, so. If I'm honest it could just as easily be next month, or after summer. No real reason."],
+    ["rep","Lena (Plancraft)","Got it. And if you did decide to go for something — who's involved in that call?"],
+    ["cust","Kemal","Just me. There's no one else. I'd sign up if it felt right."],
+    ["rep","Lena (Plancraft)","What would matter most to you in choosing?"],
+    ["cust","Kemal","Cheap, basically. I'm a one-man band, money's tight, so price is a big deal. And dead easy — I'm not going to sit through training. I'd probably just poke at a free trial and see if I like it. If it's pricey or fiddly I'll stick with pen and paper, it's not like it's killing me."],
+    ["rep","Lena (Plancraft)","Understood — let me show you the quick-quote flow and where the free trial starts, and you can judge it yourself."],
+  ],
+  questions:[
+    {key:"S",name:"Situation",ask:"The current context — how things work today and why change is on the table now.",
+     options:[
+       {t:"A solo residential painter of 3 years (4–6 jobs/month), quoting on pen-and-paper plus a notes app and invoicing from a free template; here out of curiosity from an ad.",correct:true},
+       {t:"He's losing premium jobs because his invoices look amateur.",correct:false},
+       {t:"He needs a cheap, training-free tool in place this month.",correct:false},
+       {t:"He occasionally fumbles the maths and undercharges.",correct:false},
+     ],
+     why:"<b>Situation</b> is the context: a low-volume solo painter on manual tools, prompted only by an ad. Option 2 is an unproven claim (he later admits no lost jobs), option 3 is a soft requirement, option 4 is minor Pain."},
+    {key:"P",name:"Pain",ask:"The specific, observable friction the customer is experiencing.",
+     options:[
+       {t:"He has no one else to help make the decision.",correct:false},
+       {t:"Quotes take an hour or two by hand, with occasional maths slips/undercharging and invoices he feels look amateur — genuine but mild, low-stakes friction.",correct:true},
+       {t:"He is losing posh, higher-margin jobs to better-presented competitors.",correct:false},
+       {t:"He must replace pen-and-paper before the month is out.",correct:false},
+     ],
+     why:"<b>Pain</b> here is real but minor: slow-ish manual quotes and a slightly amateur look. The skill is not inflating it — option 3 is something he explicitly says he <i>can't</i> point to, so it isn't established pain."},
+    {key:"I",name:"Impact",ask:"The meaningful business and emotional consequences of that pain.",
+     options:[
+       {t:"He's losing several thousand euros a year in premium work he can't win.",correct:false},
+       {t:"Limited and unquantified — he can't point to any lost work; it's mostly a hoped-for professional-image upgrade with no demonstrated business cost.",correct:true},
+       {t:"Undercharging errors are quietly destroying his margins.",correct:false},
+       {t:"His solo status means the business stops whenever he's unavailable.",correct:false},
+     ],
+     why:"<b>Impact</b> is genuinely thin here, and the honest answer says so. Option 1 and 3 invent numbers/severity he never gave — exactly the over-reach a disciplined rep avoids. Recording weak impact is correct; manufacturing it isn't."},
+    {key:"CE",name:"Critical Event",ask:"The deadline or milestone that creates urgency and sets when a decision must be made.",
+     options:[
+       {t:"He wants it done 'this month', so the critical event is the end of the month.",correct:false},
+       {t:"There is no genuine critical event — when probed, he admits nothing is forcing the timing and it could slip to next month or after summer.",correct:true},
+       {t:"Tax season is approaching and he needs cleaner records.",correct:false},
+       {t:"His busy painting season is about to start.",correct:false},
+     ],
+     why:"This is the trap. The stated 'this month' collapses the moment Lena probes — <b>no real Critical Event exists</b>. Taking the surface urgency at face value (option 1), or inventing a tax/season driver he never mentioned (options 3–4), is precisely the error. No CE = treat the timeline as soft and prioritise accordingly."},
+    {key:"D",name:"Decision",ask:"How the customer will actually make and validate the buying decision.",
+     options:[
+       {t:"He'll trial it, show it to a partner, and decide together over a couple of weeks.",correct:false},
+       {t:"Sole decision-maker with no process: highly price-sensitive and wants zero training; he'd just try the free trial on a whim and abandon it if it feels pricey or fiddly.",correct:true},
+       {t:"Final sign-off rests with an accountant who manages his finances.",correct:false},
+       {t:"Ease of crew adoption is the deciding factor.",correct:false},
+     ],
+     why:"<b>Decision</b> is simple but low-commitment: just him, driven by price and simplicity, no real process. Note that an easy decision doesn't make a strong deal — paired with no Critical Event and thin Impact, this is a low-priority opportunity, not a hot one."},
+  ]
+},
+{
+  id:"sauer", name:"Holzwerk Sauer", difficulty:"a", diffLabel:"Advanced",
+  blurb:"Joinery, 9 staff, already on a competitor tool. A switch deal.",
+  teaches:"Find the real pain behind the surface complaint; read a decision shaped by past failure.",
+  sub:"AE = Lena (Plancraft) · Prospect = Jonas Sauer, junior partner at Holzwerk Sauer",
+  meta:"Duration 15:33 · Inbound — comparing alternatives",
+  transcript:[
+    ["rep","Lena (Plancraft)","Thanks Jonas. I gather you're already using a tool — what prompted you to look around?"],
+    ["cust","Jonas","Yeah. We're a joinery, nine of us, near Münster. Two years ago we bought MeisterSoft — an all-in-one like yours. On paper it does everything. We're shopping because it's… not working out."],
+    ["rep","Lena (Plancraft)","When you say not working out — is it missing features you need?"],
+    ["cust","Jonas","No, that's the funny thing. It's got more features than we use. The problem isn't the software's capability. It's that nobody on the shop floor will touch the mobile app — it's clunky, slow, three taps to log anything. So the lads gave up. We use MeisterSoft for invoicing in the office and that's it."],
+    ["rep","Lena (Plancraft)","So what fills the gap for everything else?"],
+    ["cust","Jonas","Exactly what it was meant to replace. Excel for scheduling, a wall calendar, and me chasing the guys for their hours and job photos. We're paying for a system and still doing it all by hand. Worst of both worlds."],
+    ["rep","Lena (Plancraft)","What's that costing you, concretely?"],
+    ["cust","Jonas","Two ways. Time — I'm spending maybe ten hours a week chasing data that should just be in the system. And money — because site changes never get logged, we've sent invoices that missed variations. Last year we lost three, four thousand euros in extra work we did but never billed because nobody recorded it. That one stings."],
+    ["rep","Lena (Plancraft)","Anything beyond the time and the money?"],
+    ["cust","Jonas","Yeah, and this is personal. I championed MeisterSoft. I pushed my father to spend the money, and it flopped on adoption. So my credibility's on the line. If I bring in another tool and the crew won't use it either, that's me done as the 'digital guy' here."],
+    ["rep","Lena (Plancraft)","Understood. Is there a date driving the timing?"],
+    ["cust","Jonas","Our MeisterSoft contract auto-renews on the first of August — another full year locked in if we don't act. So we need to decide and, if we're switching, be moved over before that renewal. That's the clock."],
+    ["rep","Lena (Plancraft)","Clear. We've also got a big kitchen fit-out starting in autumn — would that play in?"],
+    ["cust","Jonas","It'd be nice to run that job cleanly on a new system, but it's not the deadline. The renewal is the real cut-off."],
+    ["rep","Lena (Plancraft)","And how does the decision get made between you and your father?"],
+    ["cust","Jonas","We're both partners, equal say. I can drive it, but he has to agree — and after MeisterSoft he's sceptical, understandably. He'll want proof this won't be money down the drain again. So the bar isn't features; it's 'will the crew actually use it this time'."],
+    ["rep","Lena (Plancraft)","So how would you prove that before committing?"],
+    ["cust","Jonas","I'd want a trial where we put the mobile app in the hands of the actual crew on a live job — not a demo, the real thing — before the August renewal. If the lads use it without me nagging, my father's in and so am I. That's the whole ball game: adoption."],
+    ["rep","Lena (Plancraft)","Then let's design the trial around your crew from day one. Let me show you the mobile app the way they'd actually use it on site."],
+  ],
+  questions:[
+    {key:"S",name:"Situation",ask:"The current context — how things work today and why change is on the table now.",
+     options:[
+       {t:"A 9-person joinery that adopted competitor tool MeisterSoft two years ago but only uses it for office invoicing; the rest reverted to Excel/wall calendar — so they're shopping to replace it.",correct:true},
+       {t:"They need a tool with more features than MeisterSoft offers.",correct:false},
+       {t:"They lost €3–4k last year in unbilled variations.",correct:false},
+       {t:"Their contract auto-renews on the first of August.",correct:false},
+     ],
+     why:"<b>Situation</b>: an established firm half-using an incumbent tool and falling back to manual methods. Option 2 is false (they use fewer features than they have), option 3 is Impact, option 4 is the Critical Event."},
+    {key:"P",name:"Pain",ask:"The specific, observable friction the customer is experiencing.",
+     options:[
+       {t:"MeisterSoft is missing the features the business needs.",correct:false},
+       {t:"The field crew won't use the incumbent's clunky mobile app, so the office is still chasing hours and job photos by hand — paying for a system and doing the work manually anyway.",correct:true},
+       {t:"The MeisterSoft contract is about to auto-renew for another year.",correct:false},
+       {t:"Jonas's credibility as the 'digital guy' is on the line.",correct:false},
+     ],
+     why:"The red herring is option 1 — Jonas explicitly says capability isn't the problem. The real <b>Pain</b> is failed field adoption forcing manual chasing. Option 3 is the Critical Event; option 4 is an emotional Impact."},
+    {key:"I",name:"Impact",ask:"The meaningful business and emotional consequences of that pain.",
+     options:[
+       {t:"The crew finds the mobile app clunky and slow to log anything.",correct:false},
+       {t:"~10 hrs/week of Jonas's time chasing data, ~€3–4k/year in unbilled variations, money wasted on a half-used tool, and Jonas's personal credibility at risk after the last rollout failed.",correct:true},
+       {t:"They must migrate before the August contract renewal.",correct:false},
+       {t:"They want to run an autumn kitchen fit-out on the new system.",correct:false},
+     ],
+     why:"<b>Impact</b> is the consequence stack: lost time, ~€3–4k unbilled, sunk subscription cost, plus the emotional stake of a second failed rollout. Option 1 is the pain mechanism; options 3–4 are timing/Critical-Event items."},
+    {key:"CE",name:"Critical Event",ask:"The deadline or milestone that creates urgency and sets when a decision must be made.",
+     options:[
+       {t:"The MeisterSoft contract auto-renews on the first of August — they must decide, and if switching be migrated, before then.",correct:true},
+       {t:"They've been unhappy with MeisterSoft for two years.",correct:false},
+       {t:"The autumn kitchen fit-out they'd like to run on a new system.",correct:false},
+       {t:"Jonas wants to prove himself after the last rollout failed.",correct:false},
+     ],
+     why:"<b>Critical Event</b> is the dated auto-renewal cut-off. Two years of dissatisfaction is ongoing, not a deadline; the kitchen job is a 'nice-to-have' Jonas explicitly says is <i>not</i> the deadline; proving himself is emotional Impact."},
+    {key:"D",name:"Decision",ask:"How the customer will actually make and validate the buying decision.",
+     options:[
+       {t:"Jonas can decide alone since he's a partner and drove the search.",correct:false},
+       {t:"Both equal partners must agree; Jonas drives it but his father — burned by the last tool — needs proof, so the bar is crew adoption, validated by a live-job trial with the real crew before the August renewal.",correct:true},
+       {t:"They'll pick whichever option is cheapest to avoid wasting money again.",correct:false},
+       {t:"The system must be live in time for the autumn kitchen fit-out.",correct:false},
+     ],
+     why:"<b>Decision</b>: two equal partners, with the criteria shaped by the prior failure — the deciding test is real crew adoption, proven on a live job before renewal. Option 1 misreads the co-owner dynamic; cost isn't the stated bar; option 4 is the kitchen job, which Jonas ruled out as the driver."},
+  ]
+},
+];
+
+/* ============================ RENDER ============================ */
+let current = 0;
+const picker=document.getElementById("picker");
+SCENARIOS.forEach((s,i)=>{
+  const b=document.createElement("button"); b.className="scn"; b.dataset.i=i;
+  b.innerHTML=`<div class="top"><span class="num">${i+1}</span>
+    <span class="pill ${s.difficulty}">${s.diffLabel}</span></div>
+    <h4></h4><p></p><div class="teaches"></div>`;
+  b.querySelector("h4").textContent=s.name;
+  b.querySelector("p").textContent=s.blurb;
+  b.querySelector(".teaches").textContent="Tests: "+s.teaches;
+  b.addEventListener("click",()=>loadScenario(i));
+  picker.appendChild(b);
+});
+
+const tEl=document.getElementById("transcript");
+const quizEl=document.getElementById("quiz");
+const progress=document.getElementById("progress");
+
+function loadScenario(i){
+  current=i;
+  const s=SCENARIOS[i];
+  document.querySelectorAll(".scn").forEach(el=>el.classList.toggle("active",+el.dataset.i===i));
+  document.getElementById("t-title").textContent=`Scenario ${i+1}: ${s.name}`;
+  document.getElementById("t-sub").textContent=s.sub;
+  document.getElementById("t-meta").textContent=s.meta;
+
+  tEl.innerHTML="";
+  s.transcript.forEach(([role,who,said])=>{
+    const d=document.createElement("div"); d.className="line";
+    const w=document.createElement("div"); w.className="who "+role; w.textContent=who;
+    const p=document.createElement("p"); p.className="said "+role; p.textContent=said;
+    d.appendChild(w); d.appendChild(p); tEl.appendChild(d);
+  });
+
+  quizEl.innerHTML="";
+  s.questions.forEach((q,qi)=>{
+    const card=document.createElement("div"); card.className="q"; card.dataset.q=qi;
+    let opts="";
+    q.options.forEach((o,oi)=>{
+      opts+=`<label class="opt" data-o="${oi}"><input type="radio" name="q${qi}" value="${oi}">
+        <span class="otext"></span><span class="tag"></span></label>`;
+    });
+    card.innerHTML=`<div class="q-head"><div class="letter">${q.key}</div>
+      <div><h3>${q.name}</h3><p class="ask">${q.ask}</p></div></div>
+      <div class="opts">${opts}</div><div class="explain"></div>`;
+    card.querySelectorAll(".otext").forEach((el,oi)=>el.textContent=q.options[oi].t);
+    card.querySelector(".explain").innerHTML=q.why;
+    quizEl.appendChild(card);
+  });
+
+  document.getElementById("result").className="result";
+  document.getElementById("result-bar").style.width="0";
+  progress.style.color=""; updateProgress();
+}
+
+function updateProgress(){
+  const n=SCENARIOS[current].questions.filter((_,qi)=>document.querySelector(`input[name="q${qi}"]:checked`)).length;
+  progress.textContent=`${n} of ${SCENARIOS[current].questions.length} answered`;
+  return n;
+}
+
+quizEl.addEventListener("change",e=>{
+  const card=e.target.closest(".q");
+  card.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  e.target.closest(".opt").classList.add("sel");
+  updateProgress();
+});
+
+document.getElementById("grade").addEventListener("click",()=>{
+  const qs=SCENARIOS[current].questions;
+  const answered=updateProgress();
+  if(answered<qs.length){
+    progress.textContent=`Please answer all ${qs.length} — ${answered} done so far.`;
+    progress.style.color="var(--red)"; return;
+  }
+  progress.style.color="";
+  let score=0;
+  qs.forEach((q,qi)=>{
+    const card=quizEl.querySelector(`.q[data-q="${qi}"]`);
+    const chosen=card.querySelector(`input[name="q${qi}"]:checked`);
+    const ci=parseInt(chosen.value,10);
+    if(q.options[ci].correct) score++;
+    card.querySelectorAll(".opt").forEach(opt=>{
+      const oi=parseInt(opt.dataset.o,10);
+      opt.querySelector("input").disabled=true; opt.style.cursor="default";
+      if(q.options[oi].correct){opt.classList.add("correct");opt.querySelector(".tag").textContent="Correct";}
+      if(oi===ci && !q.options[oi].correct){opt.classList.add("wrong");opt.querySelector(".tag").textContent="Your pick";}
+    });
+    card.querySelector(".explain").classList.add("show");
+  });
+  const pass=score>=4;
+  const res=document.getElementById("result");
+  res.className="result show "+(pass?"pass":"fail");
+  document.getElementById("result-title").textContent=pass?"Passed ✓":"Not yet — review and retry";
+  document.getElementById("result-score").innerHTML=
+    `You scored <b>${score} / ${qs.length}</b> on ${SCENARIOS[current].name}. ${pass
+      ? "You correctly separated each SPICED element under pressure."
+      : "You need 4 of 5. Read the explanations under each question, then reset and try again."}`;
+  setTimeout(()=>{document.getElementById("result-bar").style.width=(score/qs.length*100)+"%";},60);
+  res.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+document.getElementById("reset").addEventListener("click",()=>{
+  quizEl.querySelectorAll(".opt").forEach(opt=>{
+    opt.classList.remove("sel","correct","wrong");
+    const inp=opt.querySelector("input"); inp.checked=false; inp.disabled=false;
+    opt.style.cursor="pointer"; opt.querySelector(".tag").textContent="";
+  });
+  quizEl.querySelectorAll(".explain").forEach(x=>x.classList.remove("show"));
+  document.getElementById("result").className="result";
+  document.getElementById("result-bar").style.width="0";
+  progress.style.color=""; updateProgress();
+  window.scrollTo({top:document.getElementById("t-title").offsetTop-20,behavior:"smooth"});
+});
+
+loadScenario(0);
+</script>
+</body>
+</html>
